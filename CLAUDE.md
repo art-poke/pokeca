@@ -5,23 +5,13 @@
 - 제품/설계: `docs/designs/extended-art-archive-mvp.md`, 인수인계: `docs/HANDOFF.md`
 - Next.js 16 규칙: `AGENTS.md` (코드 작성 전 `node_modules/next/dist/docs/` 확인)
 
-## 🚀 배포 / 상용 (매번 묻지 말고 여기부터 볼 것)
+## AWS 운영 종료
 
-- **프로덕션 LIVE: https://artpokeca.com** (= CloudFront `d3mfru6qnveki4.cloudfront.net`).
-- **AWS: 계정 `138681986450`, 항상 `AWS_PROFILE=artpoke`** (회사 계정 금지). 리전 `ap-northeast-1`(도쿄), ACM만 us-east-1, TF 상태버킷 `pokeca-tfstate-138681986450`(서울, key `phase1/terraform.tfstate`).
-- **아키텍처**: CloudFront → API Gateway(HTTP API) → Lambda(OpenNext server/image), 정적=S3(OAC), DB=RDS(private·SSL), 아웃바운드=NAT 인스턴스(fck-nat).
-- **앱 배포(코드 변경 시)**: `main` 푸시 시 GitHub Actions에서 자동 배포(OIDC 초기 설정은 `infra/README.md`). 로컬 수동 배포는 `AWS_PROFILE=artpoke bash scripts/deploy.sh`
-  (OpenNext build → assets S3 sync → GitHub Actions는 앱 Lambda 코드 갱신, 로컬은 `terraform apply` → CloudFront invalidation).
-- **운영 DB 마이그레이션**(RDS가 private이라 직접접속 불가 → migrate Lambda):
-  ```bash
-  cd infra && rm -rf lambda-migrate/sql && cp -R db/. lambda-migrate/sql/
-  AWS_PROFILE=artpoke terraform apply -target=aws_lambda_function.migrate -auto-approve
-  AWS_PROFILE=artpoke aws lambda invoke --function-name pokeca-migrate --region ap-northeast-1 /tmp/o.json && cat /tmp/o.json
-  ```
-  스키마·시드 둘 다 `infra/db/migrations/*.sql`(새 데이터는 **새 파일명**이어야 적용됨). 로컬은 `node --import tsx scripts/db-migrate.mts`(node20에서 `npm run db:migrate`/`demo`는 `.mts` 때문에 깨짐 → 반드시 `--import tsx`).
-- **git push 전**: `gh auth switch --user clyde-yoonjae` (활성계정 `leeyunjae7`면 403). origin = `art-poke/pokeca`.
-- **상세·함정**: `docs/superpowers/2026-11-05-subA-gotchas.md`, `docs/superpowers/NEXT-SESSION-phase2.md`, `infra/README.md`. 데이터 추가(SNKRDUNK 등): `.claude/skills/snkrdunk-catalog/SKILL.md`.
-- **비용**: 월 ~$5 (RDS 상시 + NAT). 예산 알람 $20.
+- 2026년 12월 30일 artpokeca.com 운영을 종료했다. [종료 기록](docs/operations/aws-shutdown-2026-12-30.md)에 실제 청구액, 런타임 구성, 삭제 및 검증 결과가 있다.
+- GitHub의 `Deploy production`은 비활성화 상태다. 운영을 재개할 때는 비용을 산정하고 AWS 리소스와 Terraform 상태를 새로 준비한다. [이전 배포 절차](infra/README.md)
+- AWS 조회가 필요할 때는 개인 계정 `138681986450`의 `AWS_PROFILE=artpoke`를 사용하고 접속 계정을 확인한다. 기존 앱 리전은 도쿄(`ap-northeast-1`)였다.
+- 로컬에서는 [README](README.md)의 PostgreSQL 환경을 사용한다. 스키마와 시드는 `infra/db/migrations/`에 새 파일명으로 추가한다. Node 20 환경에서는 `node --import tsx scripts/db-migrate.mts`로 적용한다.
+- GitHub 원격은 `art-poke/pokeca`다. 푸시 전에 `clyde-yoonjae` 계정으로 인증되어 있는지 확인한다.
 
 ## 디자인시스템 (진행 중)
 
@@ -52,7 +42,7 @@ domains/{도메인}/
 ```
 
 ### 데이터 경로
-- **읽기**: 서버컴포넌트/서버액션 → `lib/*` 함수 직접 호출(별도 HTTP 홉 없음) → PostgreSQL(운영은 RDS).
+- **읽기**: 서버컴포넌트/서버액션 → `lib/*` 함수 직접 호출(별도 HTTP 홉 없음) → PostgreSQL.
 - **쓰기**: 클라 훅 → `lib/api/client`의 `apiFetch('/api/...')` → 기존 route handler → `lib/*`.
 
 ### 의존 방향 (한 방향 아래로만)

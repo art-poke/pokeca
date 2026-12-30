@@ -1,5 +1,7 @@
 # 인수인계: 지금 상태와 다음 할 일
 
+> 아래 내용은 2026년 10월 30일 Supabase 기반 초기 구현의 기록이다. 이후 AWS에서 운영했고 2026년 12월 30일 서비스를 종료했다. [AWS 운영 종료 기록](operations/aws-shutdown-2026-12-30.md) · [현재 로컬 실행](../README.md#로컬-실행)
+
 2026-10-30 기준. 이어서 작업할 사람이 처음 읽는 문서다. 제품 설계는 `docs/designs/extended-art-archive-mvp.md`, 디자인 토큰은 `DESIGN.md`, 로컬 실행·설정 절차는 `README.md`에 있다.
 
 ## 한 줄 요약

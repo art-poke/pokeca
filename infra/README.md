@@ -1,5 +1,7 @@
 # pokeca 인프라 (Phase 1 — 인프라 골대)
 
+> 2026년 12월 30일 AWS 운영을 종료했다. 아래는 운영 당시 구성과 배포 절차를 보존한 기록이다. Terraform 상태 버킷과 운영 리소스도 삭제했다. 실제 비용, 런타임과 종료 결과는 [AWS 운영 종료 기록](../docs/operations/aws-shutdown-2026-12-30.md)을 참고한다.
+
 art-poke를 AWS 네이티브로 올리는 **1단계**. Terraform으로 AWS 리소스를 세우고,
 헬스체크 **Lambda**가 RDS에 붙어 **"DB OK"**를 응답하면
 "Lambda → VPC → RDS" 배선이 증명된 것. (앱 코드 이전은 Phase 2)
@@ -94,7 +96,7 @@ cat /tmp/out.json      # {"statusCode":200,...,"body":"DB OK"}
 
 > ⚠️ **공개 Function URL은 신규 계정에서 403 Forbidden**일 수 있음(이 계정 현재 그러함). 리소스 정책(AuthType NONE + 공개 InvokeFunctionUrl)은 올바른데도 계정 레벨 제한으로 막힘 — App Runner 신규계정 게이트와 같은 패턴. Phase 2에서 API Gateway/CloudFront로 감싸거나 계정 제한 해제로 해결. **연결 증명 자체는 위 직접 호출로 충분.**
 
-## 비용 (월, 대략)
+## Phase 1 비용 추정
 
 RDS 프리티어 $0(이후 ~$12) + Lambda ~$0(유휴 0 수렴) + Cognito/S3/Secrets ~$1–3
 → **~$1–3** (프리티어 기준). 프리티어 조건: 신규 계정·단일 AZ·gp2·≤20GB.
